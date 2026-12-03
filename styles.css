@@ -789,3 +789,12 @@ html:has(body.has-sticky){scroll-snap-type:y proximity}
   border:3px solid rgba(255,255,255,.18);border-top-color:#f472b6;animation:iyspin .8s linear infinite;z-index:3;pointer-events:none}
 .stage.loading #modalImg{opacity:.35}
 @keyframes iyspin{to{transform:rotate(360deg)}}
+
+/* v15: ficha del carro: el precio va en una sola línea y el pie se compacta en pantallas bajitas,
+   para que las especificaciones se vean */
+.price-big{white-space:nowrap;font-size:clamp(24px,2.3vw,32px)}
+@media (max-height:780px) and (min-width:641px){
+  .info-foot{padding:12px 22px 14px}
+  .info-foot .btn{padding:11px}
+  .m-actions{margin-bottom:8px}
+}

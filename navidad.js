@@ -62,7 +62,10 @@
   .xm-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.12) 45%,transparent 60%);transform:translateX(-100%);animation:xmShine 4.5s ease-in-out infinite}
   @keyframes xmShine{60%,100%{transform:translateX(100%)}}
   /* aviso en la ficha del carro */
-  .xm-note{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:12px;background:rgba(245,199,107,.1);border:1px solid rgba(245,199,107,.32);color:#fde8b0;font-size:13.5px;font-weight:500}
+  .info-foot #modalNote{display:none!important}
+  .xm-note{display:block!important;max-width:170px;text-align:right;font-size:12.5px;line-height:1.35;color:#f3d9a8;font-weight:500}
+  .xm-note b{color:#fde8b0;font-weight:700}
+  @media (max-width:640px){.xm-note{max-width:150px;font-size:11.5px}}
   /* pie de página */
   .xm-foot{text-align:center;padding:0 0 34px;margin-bottom:34px;border-bottom:1px solid rgba(245,199,107,.18);font-size:15px!important;color:#f3d9a8;font-size:14px;letter-spacing:.02em}
   .xm-foot b{color:#fff;font-weight:600}
@@ -175,7 +178,7 @@
 
   // Aviso en la ficha de cada carro
   const note = document.getElementById("modalNote");
-  if (note && DESCUENTOS) note.parentElement.insertAdjacentHTML("afterend", `<div class="xm-note">🎁 Precio negociable: escríbenos y pide tu descuento de Navidad.</div>`);
+  if (note && DESCUENTOS) note.insertAdjacentHTML("afterend", `<div class="xm-note">🎁 <b>Precio negociable.</b> Pide tu descuento de Navidad.</div>`);
 
   // Pie de página
   const ft = document.querySelector("footer");
