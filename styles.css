@@ -798,3 +798,16 @@ html:has(body.has-sticky){scroll-snap-type:y proximity}
   .info-foot .btn{padding:11px}
   .m-actions{margin-bottom:8px}
 }
+
+/* v16: tarjetas de carro más compactas en teléfono: la etiqueta de estado va arriba del nombre
+   (antes le quitaba medio ancho y el nombre se partía en 3-4 líneas) y menos relleno */
+@media (max-width:640px){
+  .card .c-head{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;row-gap:6px;padding:16px 18px 12px}
+  .card .c-head > div{display:contents}
+  .card .c-head h3{grid-column:1/-1;font-size:18px;line-height:1.18}
+  .card .c-head .from{grid-column:1;margin:0}
+  .card .c-head .c-badge{grid-column:2;grid-row:2;padding:5px 9px;font-size:9.5px}
+  .card .c-media{margin:0 12px}
+  .card .specs{grid-template-columns:.95fr .75fr 1.3fr;padding:14px 18px 0;gap:8px}
+  .card .c-foot{padding:14px 18px 16px}
+}

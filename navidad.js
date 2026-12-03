@@ -115,14 +115,14 @@
       }
       return c.toDataURL("image/png");
     }
-    const capas = [[260, 9, 1, 2.4, .35, .7, 22], [340, 6, 2, 3.6, .5, .85, 15]];   // tamaño, copos, radio, opacidad, segundos por vuelta
+    const capas = [[240, 14, 1, 2.4, .35, .7, 24], [320, 11, 2, 3.8, .5, .9, 16], [420, 7, 2.6, 4.6, .55, .95, 11]];   // tamaño, copos, radio, opacidad, segundos por vuelta
     capas.forEach(([sz, n, r1, r2, a1, a2, seg], k) => {
       const d = document.createElement("div"); d.className = "xm-snow"; d.setAttribute("aria-hidden", "true");
       d.style.cssText = `position:fixed;left:0;right:0;top:-${sz}px;height:calc(100vh + ${sz * 2}px);z-index:2;pointer-events:none;` +
         `background:url(${tile(sz, n, r1, r2, a1, a2)}) repeat;background-size:${sz}px ${sz}px;will-change:transform;` +
         `animation:xmFall${k} ${seg}s linear infinite;`;
       document.body.appendChild(d);
-      st.textContent += `@keyframes xmFall${k}{from{transform:translate3d(0,0,0)}to{transform:translate3d(${k ? -sz : 0}px,${sz}px,0)}}`;
+      st.textContent += `@keyframes xmFall${k}{from{transform:translate3d(0,0,0)}to{transform:translate3d(${k === 1 ? -sz : k === 2 ? sz : 0}px,${sz}px,0)}}`;
     });
   }
 
