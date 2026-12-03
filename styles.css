@@ -783,3 +783,9 @@ html:has(body.has-sticky){scroll-snap-type:y proximity}
 /* v13: estado "En reparación": ámbar con puntito animado, para distinguirlo de los demás */
 .c-badge.work{background:rgba(245,158,11,.1);color:#fbbf24;border-color:rgba(245,158,11,.35)}
 .c-badge.work::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#f59e0b;margin-right:6px;vertical-align:1px;animation:blink 1.6s infinite}
+
+/* v14: visor de fotos: indicador mientras carga la foto actual (ya se puede pasar sin esperar) */
+.stage.loading::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.18);border-top-color:#f472b6;animation:iyspin .8s linear infinite;z-index:3;pointer-events:none}
+.stage.loading #modalImg{opacity:.35}
+@keyframes iyspin{to{transform:rotate(360deg)}}

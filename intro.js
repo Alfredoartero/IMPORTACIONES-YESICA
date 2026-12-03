@@ -8,7 +8,7 @@
 (function () {
   const q = new URLSearchParams(location.search);
   const PREVIEW = q.has("intro");
-  const ACTIVO = true;             // lanzamiento: se muestra en CADA visita. Poner false para quitarla.
+  const ACTIVO = false;            // lanzamiento: se muestra en CADA visita. Poner false para quitarla.
   const SOLO_PRIMERA_VEZ = false;  // poner true para que salga solo la primera vez
   const KEY = "iy_intro_v1";
   let visto = false;

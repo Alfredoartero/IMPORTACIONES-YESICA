@@ -636,13 +636,51 @@ const SPEC_ICONS = {
   cond:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>'
 };
 
-function loadGallery(list){
-  return Promise.all(list.map(src => new Promise(resolve => {
-    const im = new Image(), url = normalizeSrc(src);
-    im.onload = () => resolve(url);
-    im.onerror = () => { console.warn("No cargó:", src); resolve(null); };
+// Carga de fotos del visor: la primera de inmediato, luego las vecinas y el resto de 3 en 3.
+// Ya no se espera a que carguen todas para poder pasarlas.
+const loadedSrc = new Set(), failedSrc = new Set(), pendingSrc = new Map();
+function preload(url){
+  if (loadedSrc.has(url) || failedSrc.has(url)) return Promise.resolve(!failedSrc.has(url));
+  if (pendingSrc.has(url)) return pendingSrc.get(url);
+  const pr = new Promise(resolve => {
+    const im = new Image();
+    im.decoding = "async";
+    im.onload = () => { loadedSrc.add(url); pendingSrc.delete(url); resolve(true); };
+    im.onerror = () => { failedSrc.add(url); pendingSrc.delete(url); console.warn("No cargó:", url); resolve(false); };
     im.src = url;
-  }))).then(r => r.filter(Boolean));
+  });
+  pendingSrc.set(url, pr);
+  return pr;
+}
+let galleryToken = 0;
+async function warmGallery(token){
+  const order = [index, index + 1, index - 1, index + 2].map(i => gallery[(i + gallery.length) % gallery.length]);
+  const rest = gallery.filter(u => !order.includes(u));
+  const queue = [...new Set([...order, ...rest])];
+  const worker = async () => {
+    while (queue.length && token === galleryToken) {
+      const url = queue.shift();
+      const ok = await preload(url);
+      if (!ok && token === galleryToken) dropFromGallery(url);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+}
+function dropFromGallery(url){
+  const k = gallery.indexOf(url);
+  if (k < 0) return;
+  gallery.splice(k, 1);
+  if (index >= gallery.length) index = Math.max(0, gallery.length - 1);
+  else if (k < index) index--;
+  updateGalleryChrome();
+  if (gallery.length) setIndex(index, false); else { modalImg.removeAttribute("src"); stageBg.style.backgroundImage = ""; }
+  renderThumbs();
+}
+function updateGalleryChrome(){
+  const multi = gallery.length > 1;
+  prevBtn.style.display = nextBtn.style.display = multi ? "" : "none";
+  counter.style.display = multi ? "" : "none";
+  $("progressBar").parentElement.style.display = multi ? "" : "none";
 }
 function renderThumbs(){
   thumbsBox.innerHTML = "";
@@ -659,7 +697,11 @@ function setIndex(i, animate = true){
   if (!gallery.length) return;
   index = (i + gallery.length) % gallery.length;
   resetZoom();
-  modalImg.src = gallery[index];
+  const url = gallery[index];
+  stage.classList.toggle("loading", !loadedSrc.has(url));
+  preload(url).then(() => { if (gallery[index] === url) stage.classList.remove("loading"); });
+  [index + 1, index - 1].forEach(j => { const u = gallery[(j + gallery.length) % gallery.length]; if (u) preload(u); });
+  modalImg.src = url;
   stageBg.style.backgroundImage = `url("${gallery[index]}")`;
   if (animate) { modalImg.classList.remove("swap"); void modalImg.offsetWidth; modalImg.classList.add("swap"); }
   counter.textContent = `${index + 1} / ${gallery.length}`;
@@ -740,19 +782,14 @@ async function openModal(car){
   modalOpen = true;
   requestAnimationFrame(() => { backdrop.classList.add("show"); modalEl.classList.add("open"); });
 
-  gallery = await loadGallery(car.images);
-  const multi = gallery.length > 1;
-  prevBtn.style.display = nextBtn.style.display = multi ? "" : "none";
-  counter.style.display = multi ? "" : "none";
-  $("progressBar").parentElement.style.display = multi ? "" : "none";
-  if (!gallery.length) {
-    modalImg.removeAttribute("src"); stageBg.style.backgroundImage = "";
-    thumbsBox.parentElement.style.display = "none";
-  } else { setIndex(0, false); renderThumbs(); }
+  galleryToken++;
+  updateGalleryChrome();
+  if (gallery.length) { renderThumbs(); warmGallery(galleryToken); }
+  else thumbsBox.parentElement.style.display = "none";
 }
 function closeModal(){
   if (!modalOpen) return;
-  modalOpen = false;
+  modalOpen = false; galleryToken++;
   modalEl.classList.remove("open"); backdrop.classList.remove("show");
   modalEl.style.transform = "";
   document.documentElement.style.overflow = "";
