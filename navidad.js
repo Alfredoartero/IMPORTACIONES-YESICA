@@ -40,10 +40,17 @@
   #heroTitle::before{font-size:.32em;top:-.15em;right:-.35em}
   #heroTitle::after{font-size:.22em;bottom:.55em;left:-.55em;animation-delay:-1.4s}
   @keyframes xmSp{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
-  /* moño de regalo en el carro destacado */
-  .sc-card{position:relative}
-  .xm-bow{position:absolute;left:50%;margin-left:-39px;top:-6px;width:78px;z-index:6;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
-  .xm-tag{position:absolute;right:16px;top:16px;z-index:5;padding:6px 11px;border-radius:999px;background:linear-gradient(90deg,#f5c76b,#fde8b0);color:#3b2a06;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
+  /* listón de regalo en la esquina del carro destacado */
+  .xm-corner{position:absolute;top:0;right:0;width:190px;height:190px;overflow:hidden;z-index:4;pointer-events:none}
+  .xm-band{position:absolute;left:-12px;top:36px;width:270px;height:30px;transform:rotate(45deg);transform-origin:50% 50%;
+    background:linear-gradient(180deg,#fff3cf 0%,#f7d27a 22%,#e7b14a 50%,#c98f2a 78%,#f1c867 100%);
+    box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+  .xm-band::before,.xm-band::after{content:"";position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(110,72,10,.45)}
+  .xm-band::before{top:4px}.xm-band::after{bottom:4px}
+  .xm-bow{position:absolute;right:20px;top:2px;width:104px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));transform-origin:50% 40%;animation:xmBow 5s ease-in-out infinite}
+  @keyframes xmBow{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg) scale(1.02)}}
+  .chip-a{top:-62px!important;right:-26px!important}
+  .sc-label .xm-neg{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:3px 9px;border-radius:999px;background:linear-gradient(90deg,#f7d27a,#fde8b0);color:#3b2a06;font-size:10px;font-weight:800;letter-spacing:.06em;vertical-align:1px}
   /* aviso de descuentos en el inventario */
   .xm-banner{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 22px;padding:16px 18px;border-radius:18px;position:relative;overflow:hidden;
     background:linear-gradient(100deg,rgba(219,39,119,.22),rgba(245,199,107,.14) 70%,rgba(219,39,119,.12));border:1px solid rgba(245,199,107,.38)}
@@ -59,7 +66,7 @@
   /* pie de página */
   .xm-foot{text-align:center;padding:0 0 34px;margin-bottom:34px;border-bottom:1px solid rgba(245,199,107,.18);font-size:15px!important;color:#f3d9a8;font-size:14px;letter-spacing:.02em}
   .xm-foot b{color:#fff;font-weight:600}
-  @media (max-width:640px){.xm-bow{width:60px;margin-left:-30px;top:-5px}.xm-banner a{width:100%;justify-content:center}.xm-pill{margin:22px 0 0}.hero .trust{display:none}.xm-lights{height:24px}.xm-pill{font-size:12.5px;padding:8px 13px 8px 10px}}
+  @media (max-width:640px){.xm-corner{width:150px;height:150px}.xm-band{left:-20px;top:26px;width:220px;height:24px}.xm-bow{width:82px;right:14px;top:0}.xm-banner a{width:100%;justify-content:center}.xm-pill{margin:22px 0 0}.hero .trust{display:none}.xm-lights{height:24px}.xm-pill{font-size:12.5px;padding:8px 13px 8px 10px}}
   @media (prefers-reduced-motion:reduce){.xm-bulb,#heroTitle::before,#heroTitle::after,.xm-banner::after{animation:none}}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -126,16 +133,35 @@
     else eb.parentNode.insertBefore(pill, eb);
   }
 
-  // Moño de regalo y etiqueta en el carro destacado de la portada
-  const sc = document.querySelector(".sc-card");
-  if (sc) {
-    sc.insertAdjacentHTML("beforeend", `<svg class="xm-bow" viewBox="0 0 100 80" aria-hidden="true">
-      <defs><linearGradient id="xmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde8b0"/><stop offset=".5" stop-color="#f5c76b"/><stop offset="1" stop-color="#c8962e"/></linearGradient></defs>
-      <path d="M50 38 C30 8 4 10 8 30 C11 44 34 44 50 38Z" fill="url(#xmg)"/><path d="M50 38 C70 8 96 10 92 30 C89 44 66 44 50 38Z" fill="url(#xmg)"/>
-      <path d="M46 40 L30 76 L40 72 L44 80 L50 44Z" fill="#e0ad4a"/><path d="M54 40 L70 76 L60 72 L56 80 L50 44Z" fill="#d49d38"/>
-      <path d="M22 26 C30 22 40 28 46 36" stroke="#b8862a" stroke-width="2" fill="none" opacity=".6"/><path d="M78 26 C70 22 60 28 54 36" stroke="#b8862a" stroke-width="2" fill="none" opacity=".6"/>
-      <ellipse cx="50" cy="39" rx="9" ry="8" fill="#e8b850"/><ellipse cx="47" cy="36" rx="3" ry="2" fill="#fff" opacity=".55"/></svg>`);
-    if (DESCUENTOS) { const media = sc.querySelector(".sc-media"); if (media) media.insertAdjacentHTML("beforeend", `<span class="xm-tag">🎁 Precio negociable</span>`); }
+  // Listón de regalo en la esquina del carro destacado de la portada
+  const scm = document.querySelector(".sc-card .sc-media");
+  if (scm) {
+    scm.insertAdjacentHTML("beforeend", `<div class="xm-corner" aria-hidden="true"><div class="xm-band"></div>
+      <svg class="xm-bow" viewBox="0 0 120 104">
+        <defs>
+          <linearGradient id="xmA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".35" stop-color="#f5c76b"/><stop offset=".75" stop-color="#d39a32"/><stop offset="1" stop-color="#a8741c"/></linearGradient>
+          <linearGradient id="xmB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d27a"/><stop offset="1" stop-color="#b47d22"/></linearGradient>
+          <radialGradient id="xmK" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#e2a940"/><stop offset="1" stop-color="#a8741c"/></radialGradient>
+        </defs>
+        <!-- puntas con corte en V -->
+        <path d="M54 52 L36 98 L45 93 L50 102 L62 56Z" fill="url(#xmB)"/>
+        <path d="M66 52 L86 96 L76 92 L72 101 L58 56Z" fill="#c48a2a"/>
+        <path d="M55 55 L41 92" stroke="#fff3cf" stroke-width="1.2" opacity=".45"/>
+        <!-- lazo izquierdo -->
+        <path d="M58 44 C44 22 18 8 8 20 C-1 32 10 50 30 52 C42 53 52 50 58 46Z" fill="url(#xmA)"/>
+        <path d="M56 45 C44 30 26 20 18 26 C12 31 16 42 30 46 C40 48 50 47 56 45Z" fill="#9c6a16" opacity=".55"/>
+        <path d="M14 22 C22 14 36 18 46 28" stroke="#fff6d8" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".75"/>
+        <!-- lazo derecho -->
+        <path d="M62 44 C76 22 102 8 112 20 C121 32 110 50 90 52 C78 53 68 50 62 46Z" fill="url(#xmA)"/>
+        <path d="M64 45 C76 30 94 20 102 26 C108 31 104 42 90 46 C80 48 70 47 64 45Z" fill="#9c6a16" opacity=".55"/>
+        <path d="M106 22 C98 14 86 16 76 26" stroke="#fff6d8" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".6"/>
+        <!-- nudo -->
+        <rect x="49" y="34" width="22" height="22" rx="8" fill="url(#xmK)"/>
+        <path d="M52 38 C56 35 64 35 68 38" stroke="#fff6d8" stroke-width="1.6" fill="none" opacity=".8" stroke-linecap="round"/>
+        <path d="M51 51 C56 54 64 54 69 51" stroke="#8a5a10" stroke-width="1.4" fill="none" opacity=".6"/>
+      </svg></div>`);
+    const lab = document.querySelector(".sc-card .sc-label");
+    if (lab && DESCUENTOS) lab.insertAdjacentHTML("beforeend", `<span class="xm-neg">🎁 PRECIO NEGOCIABLE</span>`);
   }
 
   // Aviso de descuentos arriba de las tarjetas del inventario
