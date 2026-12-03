@@ -19,7 +19,11 @@
   const css = `
   .xm-lights{position:fixed;left:0;right:0;top:0;height:30px;z-index:60;pointer-events:none}
   .xm-lights svg{width:100%;height:100%;display:block;overflow:visible}
-  .xm-bulb{animation:xmTw 2.4s ease-in-out infinite}
+  .xm-b{position:absolute;width:20px;height:22px}
+  .xm-b svg{position:absolute;left:0;top:0}
+  .xm-glow{position:absolute;left:-1px;top:-2px;width:22px;height:22px;border-radius:50%;will-change:opacity;animation:xmTw 2.4s ease-in-out infinite}
+  .xm-lamp{position:absolute;inset:0;will-change:opacity;animation:xmTw2 2.4s ease-in-out infinite}
+  @keyframes xmTw2{0%,100%{opacity:1}50%{opacity:.45}}
   @keyframes xmTw{0%,100%{opacity:1}50%{opacity:.35}}
   .xm-pill{display:flex;width:fit-content;align-items:center;gap:10px;margin-bottom:18px;padding:9px 16px 9px 12px;border-radius:999px;
     background:linear-gradient(90deg,rgba(219,39,119,.22),rgba(245,199,107,.16));border:1px solid rgba(245,199,107,.45);
@@ -69,13 +73,14 @@
   .xm-foot{text-align:center;padding:0 0 34px;margin-bottom:34px;border-bottom:1px solid rgba(245,199,107,.18);font-size:15px!important;color:#f3d9a8;font-size:14px;letter-spacing:.02em}
   .xm-foot b{color:#fff;font-weight:600}
   @media (max-width:640px){.xm-corner{width:150px;height:150px}.xm-band{left:-20px;top:26px;width:220px;height:24px}.xm-bow{width:82px;right:14px;top:0}.xm-banner a{width:100%;justify-content:center}.xm-pill{margin:22px 0 0}.hero .trust{display:none}.xm-lights{height:24px}.xm-pill{font-size:12.5px;padding:8px 13px 8px 10px}}
-  @media (hover:none),(max-width:640px){.xm-bulb{animation:none}}
-  @media (prefers-reduced-motion:reduce){.xm-bulb,#heroTitle::before,#heroTitle::after,.xm-banner::after{animation:none}}`;
+  @media (prefers-reduced-motion:reduce){.xm-glow,.xm-lamp,#heroTitle::before,#heroTitle::after,.xm-banner::after{animation:none}}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   // Luces colgando arriba (rosa de la marca, dorado y blanco cálido)
   const lights = document.createElement("div"); lights.className = "xm-lights"; lights.setAttribute("aria-hidden", "true");
   function drawLights() {
+    // cable en SVG (estático) y cada foco como su propia capa: el parpadeo es solo opacidad,
+    // que el celular anima sin redibujar, así no se traba al hacer scroll
     const W = innerWidth, n = Math.max(10, Math.round(W / 46)), H = W < 640 ? 24 : 30, sag = W < 640 ? 5 : 7;
     const cols = ["#f472b6", "#f5c76b", "#fff4dc", "#db2777", "#f5c76b", "#fff4dc"];
     let path = "", bulbs = "";
@@ -86,12 +91,15 @@
     }
     for (let i = 0; i < n - 1; i++) {
       const x = (i + 0.5) * seg, y = drop + sag / 2, c = cols[i % cols.length], d = ((i * 37) % 24) / 10;
-      bulbs += `<g class="xm-bulb" style="animation-delay:-${d}s"><rect x="${x - 1.8}" y="${y}" width="3.6" height="3.6" rx=".8" fill="#2b2f3a"/>
-        <circle cx="${x}" cy="${y + 9}" r="9" fill="${c}" opacity=".25"/><ellipse cx="${x}" cy="${y + 9}" rx="3.4" ry="4.8" fill="${c}"/>
-        <ellipse cx="${x - 1}" cy="${y + 7.5}" rx="1" ry="1.5" fill="#fff" opacity=".7"/></g>`;
+      bulbs += `<span class="xm-b" style="left:${(x - 10).toFixed(1)}px;top:${y.toFixed(1)}px"><svg viewBox="0 0 20 22" width="20" height="22">
+        <rect x="8.2" y="0" width="3.6" height="3.6" rx=".8" fill="#2b2f3a"/></svg>
+        <i class="xm-glow" style="background:radial-gradient(circle,${c}66 0,${c}00 70%);animation-delay:-${d}s"></i>
+        <i class="xm-lamp" style="animation-delay:-${d}s"><svg viewBox="0 0 20 22" width="20" height="22"><ellipse cx="10" cy="8.8" rx="3.4" ry="4.8" fill="${c}"/>
+        <ellipse cx="9" cy="7.3" rx="1" ry="1.5" fill="#fff" opacity=".7"/></svg></i></span>`;
     }
-    lights.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><path d="${path}" fill="none" stroke="#3a3f4b" stroke-width="1.6"/>${bulbs}</svg>`;
+    lights.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0"><path d="${path}" fill="none" stroke="#3a3f4b" stroke-width="1.6"/></svg>${bulbs}`;
   }
+
   let lw = innerWidth; drawLights(); addEventListener("resize", () => { if (innerWidth !== lw) { lw = innerWidth; drawLights(); } });
   document.body.appendChild(lights);
 
