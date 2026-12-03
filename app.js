@@ -550,6 +550,7 @@ const KEEP_HDR = !!document.querySelector(".controls.sticky");
 if (KEEP_HDR) document.body.classList.add("has-sticky");
 if (finePointer && slidesBox) addEventListener("mousemove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, {passive:true});
 function setHidden(h){ if (h === hidden) return; hidden = h; hdr.classList.toggle("hide", h); document.body.classList.toggle("hdr-hidden", h); }
+const PARALLAX = matchMedia("(hover: hover) and (pointer: fine)").matches;
 function onScroll(){
   const y = scrollY, H = document.documentElement.scrollHeight - innerHeight;
   if (road) road.style.width = (H > 0 ? y / H * 100 : 0) + "%";
@@ -565,7 +566,8 @@ function onScroll(){
     else if (travel < -60) setHidden(false);
   }
   lastY = y;
-  if (!reduce && slidesBox && y < innerHeight) {
+  // Parallax solo en compu (mouse); en celular el scroll con inercia lo hace verse trabado
+  if (!reduce && PARALLAX && slidesBox && y < innerHeight) {
     const p = y / innerHeight;
     slidesBox.style.transform = `translate3d(${mx * -18}px, ${y * .3 + my * -12}px, 0) scale(${1 + p * .08})`;
     heroContent.style.transform = `translate3d(0, ${y * -.18}px, 0)`;
