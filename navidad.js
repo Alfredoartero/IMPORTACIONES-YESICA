@@ -21,7 +21,6 @@
   .xm-lights svg{width:100%;height:100%;display:block;overflow:visible}
   .xm-bulb{animation:xmTw 2.4s ease-in-out infinite}
   @keyframes xmTw{0%,100%{opacity:1}50%{opacity:.35}}
-  .xm-snow{position:fixed;inset:0;z-index:2;pointer-events:none}
   .xm-pill{display:flex;width:fit-content;align-items:center;gap:10px;margin-bottom:18px;padding:9px 16px 9px 12px;border-radius:999px;
     background:linear-gradient(90deg,rgba(219,39,119,.22),rgba(245,199,107,.16));border:1px solid rgba(245,199,107,.45);
     color:#fde8b0;font-weight:600;font-size:14px;letter-spacing:.02em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -70,6 +69,7 @@
   .xm-foot{text-align:center;padding:0 0 34px;margin-bottom:34px;border-bottom:1px solid rgba(245,199,107,.18);font-size:15px!important;color:#f3d9a8;font-size:14px;letter-spacing:.02em}
   .xm-foot b{color:#fff;font-weight:600}
   @media (max-width:640px){.xm-corner{width:150px;height:150px}.xm-band{left:-20px;top:26px;width:220px;height:24px}.xm-bow{width:82px;right:14px;top:0}.xm-banner a{width:100%;justify-content:center}.xm-pill{margin:22px 0 0}.hero .trust{display:none}.xm-lights{height:24px}.xm-pill{font-size:12.5px;padding:8px 13px 8px 10px}}
+  @media (hover:none),(max-width:640px){.xm-bulb{animation:none}}
   @media (prefers-reduced-motion:reduce){.xm-bulb,#heroTitle::before,#heroTitle::after,.xm-banner::after{animation:none}}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -92,27 +92,30 @@
     }
     lights.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><path d="${path}" fill="none" stroke="#3a3f4b" stroke-width="1.6"/>${bulbs}</svg>`;
   }
-  drawLights(); addEventListener("resize", drawLights);
+  let lw = innerWidth; drawLights(); addEventListener("resize", () => { if (innerWidth !== lw) { lw = innerWidth; drawLights(); } });
   document.body.appendChild(lights);
 
-  // Nieve suave
+  // Nieve suave: dos capas de mosaico que se mueven solo con transform (la mueve la tarjeta gráfica,
+  // no se redibuja nada al hacer scroll) para que el celular no se trabe
   if (!quieto) {
-    const cv = document.createElement("canvas"); cv.className = "xm-snow"; cv.setAttribute("aria-hidden", "true");
-    document.body.appendChild(cv);
-    const ctx = cv.getContext("2d"); let W, H, flakes = [];
-    function size() { const r = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
-      const n = Math.round(Math.min(90, W / 14)); flakes = Array.from({ length: n }, () => mk(true)); }
-    function mk(any) { return { x: Math.random() * W, y: any ? Math.random() * H : -8, r: .8 + Math.random() * 2.2, s: .25 + Math.random() * .7, w: Math.random() * 6.28, o: .25 + Math.random() * .55 }; }
-    size(); addEventListener("resize", size);
-    (function tick() {
-      ctx.clearRect(0, 0, W, H);
-      for (const f of flakes) {
-        f.y += f.s; f.w += .012; f.x += Math.sin(f.w) * .35;
-        if (f.y > H + 8) Object.assign(f, mk(false));
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = `rgba(255,255,255,${f.o})`; ctx.fill();
+    function tile(size, n, rmin, rmax, amin, amax) {
+      const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d");
+      for (let i = 0; i < n; i++) {
+        const px = Math.random() * size, py = Math.random() * size, r = rmin + Math.random() * (rmax - rmin), a = amin + Math.random() * (amax - amin);
+        const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.6, `rgba(255,255,255,${a * .8})`); g.addColorStop(1, "rgba(255,255,255,0)");
+        x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
       }
-      requestAnimationFrame(tick);
-    })();
+      return c.toDataURL("image/png");
+    }
+    const capas = [[260, 9, 1, 2.4, .35, .7, 22], [340, 6, 2, 3.6, .5, .85, 15]];   // tamaño, copos, radio, opacidad, segundos por vuelta
+    capas.forEach(([sz, n, r1, r2, a1, a2, seg], k) => {
+      const d = document.createElement("div"); d.className = "xm-snow"; d.setAttribute("aria-hidden", "true");
+      d.style.cssText = `position:fixed;left:0;right:0;top:-${sz}px;height:calc(100vh + ${sz * 2}px);z-index:2;pointer-events:none;` +
+        `background:url(${tile(sz, n, r1, r2, a1, a2)}) repeat;background-size:${sz}px ${sz}px;will-change:transform;` +
+        `animation:xmFall${k} ${seg}s linear infinite;`;
+      document.body.appendChild(d);
+      st.textContent += `@keyframes xmFall${k}{from{transform:translate3d(0,0,0)}to{transform:translate3d(${k ? -sz : 0}px,${sz}px,0)}}`;
+    });
   }
 
   // WhatsApp: el mismo número que la web le asignó a este visitante
