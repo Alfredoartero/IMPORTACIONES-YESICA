@@ -460,7 +460,29 @@ if (dGrid) {
 if ($("tickerTrack")) {
   const brandNames = [...new Set(cars.map(c => c.brand))];
   const words = [...brandNames, "Copart", "IAAI", "USA → El Salvador", "Fotos en cada etapa"];
-  $("tickerTrack").innerHTML = words.map(w => `<span>${w.replace(/</g, "&lt;")}</span>`).join("").repeat(4);
+  const track = $("tickerTrack"), one = words.map(w => `<span>${w.replace(/</g, "&lt;")}</span>`).join("");
+  // Movimiento con JS (sin animación CSS sobre una capa gigante: en iPhone a veces se congelaba o desaparecía).
+  // Solo hay las copias necesarias para llenar la pantalla y se recicla la posición.
+  let copyW = 0, x = 0, last = 0, visible = true, paused = false;
+  const build = () => {
+    track.innerHTML = one; copyW = track.scrollWidth || 1;
+    const copies = Math.max(2, Math.ceil(innerWidth / copyW) + 1);
+    track.innerHTML = one.repeat(copies); x = x % copyW;
+  };
+  build();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+  let rw = innerWidth; addEventListener("resize", () => { if (innerWidth !== rw) { rw = innerWidth; build(); } });
+  new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(track.parentElement);
+  if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+    track.parentElement.addEventListener("mouseenter", () => paused = true);
+    track.parentElement.addEventListener("mouseleave", () => paused = false);
+  }
+  const SPEED = 45; // px por segundo
+  (function step(t) {
+    const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
+    if (visible && !paused && !reduce) { x = (x + SPEED * dt) % copyW; track.style.transform = `translate3d(${-x}px,0,0)`; }
+    requestAnimationFrame(step);
+  })(0);
 }
 
 /* ---- Portada: slideshow ---- */
