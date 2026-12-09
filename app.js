@@ -846,7 +846,15 @@ nextBtn.addEventListener("click", () => setIndex(index + 1));
 
 /* Zoom y deslizar entre fotos */
 let scale = 1, tx = 0, ty = 0, dragging = false, sx = 0, sy = 0, lastTap = 0, swipeX = null;
-function applyT(){ modalImg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; viewer.classList.toggle("zoomed", scale > 1); }
+// Límite del arrastre: la foto ampliada nunca deja ver el fondo (antes se podía sacar de la pantalla)
+function clampT(){
+  const sw = modalImg.clientWidth || 1, sh = modalImg.clientHeight || 1;
+  const r = (modalImg.naturalWidth && modalImg.naturalHeight) ? modalImg.naturalWidth / modalImg.naturalHeight : sw / sh;
+  let cw = sw, ch = sw / r; if (ch > sh) { ch = sh; cw = sh * r; }          // tamaño real de la foto (object-fit: contain)
+  const mx = Math.max(0, (cw * scale - sw) / 2), my = Math.max(0, (ch * scale - sh) / 2);
+  tx = Math.min(mx, Math.max(-mx, tx)); ty = Math.min(my, Math.max(-my, ty));
+}
+function applyT(){ clampT(); modalImg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; viewer.classList.toggle("zoomed", scale > 1); }
 function resetZoom(){ scale = 1; tx = 0; ty = 0; applyT(); }
 function zoomAt(x, y, ds){
   const r = modalImg.getBoundingClientRect(), cx = x - (r.left + r.width / 2), cy = y - (r.top + r.height / 2);
@@ -862,7 +870,11 @@ const moveDrag = (x, y) => { if (!dragging) return; tx = x - sx; ty = y - sy; ap
 modalImg.addEventListener("mousedown", e => { e.preventDefault(); startDrag(e.clientX, e.clientY); });
 window.addEventListener("mousemove", e => moveDrag(e.clientX, e.clientY));
 window.addEventListener("mouseup", () => dragging = false);
+let pinch = null;
+const tdist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
 modalImg.addEventListener("touchstart", e => {
+  if (e.touches.length === 2) { e.preventDefault(); dragging = false; swipeX = null;
+    pinch = { d: tdist(e.touches), s: scale, x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; return; }
   if (e.touches.length !== 1) return;
   const t = e.touches[0], now = Date.now();
   if (now - lastTap < 300) { e.preventDefault(); scale === 1 ? zoomAt(t.clientX, t.clientY, 2.5) : resetZoom(); lastTap = 0; return; }
@@ -870,6 +882,7 @@ modalImg.addEventListener("touchstart", e => {
   if (scale > 1) startDrag(t.clientX, t.clientY); else swipeX = t.clientX;
 }, {passive:false});
 modalImg.addEventListener("touchmove", e => {
+  if (pinch && e.touches.length === 2) { e.preventDefault(); zoomAt(pinch.x, pinch.y, (pinch.s * tdist(e.touches) / pinch.d) / scale); return; }
   if (!dragging || e.touches.length !== 1) return;
   e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY);
 }, {passive:false});
@@ -879,6 +892,7 @@ modalImg.addEventListener("touchend", e => {
     if (Math.abs(dx) > 45) setIndex(index + (dx < 0 ? 1 : -1));
   }
   swipeX = null; dragging = false;
+  if (e.touches.length < 2) pinch = null;
 });
 
 
