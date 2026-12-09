@@ -811,3 +811,19 @@ html:has(body.has-sticky){scroll-snap-type:y proximity}
   .card .specs{grid-template-columns:.95fr .75fr 1.3fr;padding:14px 18px 0;gap:8px}
   .card .c-foot{padding:14px 18px 16px}
 }
+
+/* v17 (iPhone): sin efectos hover pegados al tocar; precio + etiqueta siempre en una línea; correo sin partirse */
+@media (hover:none){
+  .card:hover .c-btn{background:transparent;border-color:var(--ring-2)}
+  .card:hover .c-btn svg{transform:none}
+  .card:hover .c-media img{transform:none}
+  .card:hover::before,.card:hover::after{opacity:0}
+  .btn:hover .arr{transform:none}
+}
+@media (max-width:640px){
+  .card .c-head{grid-template-columns:minmax(0,1fr) auto}
+  .card .c-head .from{white-space:nowrap;font-size:12px}
+  .card .c-head .from b{font-size:14px}
+  .card .c-head .c-badge{white-space:nowrap;letter-spacing:.04em;font-size:9px;padding:4px 8px}
+  .contact-item b{font-size:13.5px;overflow-wrap:normal;word-break:normal}
+}
