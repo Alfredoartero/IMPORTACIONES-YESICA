@@ -55,13 +55,15 @@
   .chip-a{top:-62px!important;right:-26px!important}
   .sc-label .xm-neg{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:3px 9px;border-radius:999px;background:linear-gradient(90deg,#f7d27a,#fde8b0);color:#3b2a06;font-size:10px;font-weight:800;letter-spacing:.06em;vertical-align:1px}
   /* aviso de descuentos en el inventario */
-  .xm-banner{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 22px;padding:16px 18px;border-radius:18px;position:relative;overflow:hidden;
+  .xm-banner{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 22px;padding:16px 18px;border-radius:18px;position:relative;overflow:hidden;z-index:0;isolation:isolate;contain:paint;clip-path:inset(0 round 18px);
     background:linear-gradient(100deg,rgba(219,39,119,.22),rgba(245,199,107,.14) 70%,rgba(219,39,119,.12));border:1px solid rgba(245,199,107,.38)}
   .xm-banner .xm-ic{font-size:30px;line-height:1}
   .xm-banner div{flex:1;min-width:200px}
   .xm-banner b{display:block;color:#fff;font-size:17px;font-weight:600}
   .xm-banner span{color:#f3d9a8;font-size:14px}
   .xm-banner a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#22c55e;color:#fff;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+  .xm-banner.off::after{animation:none;opacity:0}
+  .controls.sticky{z-index:30}
   .xm-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.12) 45%,transparent 60%);transform:translateX(-100%);animation:xmShine 4.5s ease-in-out infinite}
   @keyframes xmShine{60%,100%{transform:translateX(100%)}}
   /* aviso en la ficha del carro */
@@ -185,6 +187,8 @@
     bn.innerHTML = `<span class="xm-ic">🎁</span><div><b>Descuentos de Navidad</b><span>Todos los precios son negociables. Escríbenos y negociamos tu descuento navideño.</span></div><a>Negociar por WhatsApp</a>`;
     waLink(bn.querySelector("a"));
     rl.parentNode.insertBefore(bn, rl);
+    // el brillo solo corre cuando el aviso está a la vista y lejos de la barra fija
+    new IntersectionObserver(e => bn.classList.toggle("off", !e[0].isIntersecting), { rootMargin: "-200px 0px 0px 0px" }).observe(bn);
   }
 
   // Aviso en la ficha de cada carro
