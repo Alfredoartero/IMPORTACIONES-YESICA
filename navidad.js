@@ -5,7 +5,7 @@
    - Para quitar solo los avisos de descuento: DESCUENTOS = false. */
 (function () {
   if (window.IY_FIN_ANO) return;                             // en fin de año manda finano.js
-  const ACTIVO = true;
+  const ACTIVO = false;
   const DESDE = "2026-12-01", HASTA = "2027-01-07";           // HASTA no incluido
   const TITULO_NAVIDAD = true;                                // cambia el título de la portada en temporada
   const DESCUENTOS = true;                                    // muestra los avisos de descuentos de Navidad

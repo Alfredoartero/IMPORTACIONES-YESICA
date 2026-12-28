@@ -5,7 +5,7 @@
    - Vista previa: ?finano=1   ·   ver cómo queda después de medianoche: ?finano=2
    - No toca el diseño de la web: solo agrega cosas encima. */
 (function () {
-  const ACTIVO = true;
+  const ACTIVO = false;
   const DESDE = Date.parse("2026-12-28T00:00:00-06:00"), HASTA = Date.parse("2027-01-07T00:00:00-06:00"); // HASTA no incluido
   const MEDIANOCHE = Date.parse("2027-01-01T00:00:00-06:00");
   const q = new URLSearchParams(location.search), ver = q.get("finano");
